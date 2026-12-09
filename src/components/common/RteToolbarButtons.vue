@@ -3,6 +3,7 @@ import { ref, computed, onBeforeUnmount } from 'vue'
 import type { Editor } from '@tiptap/vue-3'
 import { safeUrl } from '@/export/helpers'
 import type { RteToolbarItem } from '@/api/toolbar'
+import { useConfig } from '@/core/useConfig'
 import {
   Bold,
   Italic,
@@ -22,6 +23,7 @@ const props = defineProps<{
   items?: RteToolbarItem[]
 }>()
 const emit = defineEmits<{ variable: [] }>()
+const labels = useConfig().labels.textEditor
 
 // Which buttons show. With `items` it's the allowlist; otherwise the legacy set
 // (all formatting, lists via `lists`, variable via `showVariables`).
@@ -53,7 +55,7 @@ function active(name: string): boolean {
 
 function setLink() {
   const prev = props.editor.getAttributes('link').href ?? ''
-  const url = window.prompt('Link URL', prev)
+  const url = window.prompt(labels.linkUrl, prev)
   if (url === null) return
   if (url === '') {
     props.editor.chain().focus().extendMarkRange('link').unsetLink().run()
@@ -142,7 +144,7 @@ function setColor(e: Event) {
   <!-- Insert template variable: opens the same list + Create popover as `{{`. -->
   <template v-if="showVar">
     <span v-if="anyFormatting || anyLists" class="mx-0.5 h-4 w-px bg-line" />
-    <button type="button" class="rte-btn" title="Insert variable" @click="emit('variable')">
+    <button type="button" class="rte-btn" :title="labels.insertVariable" @click="emit('variable')">
       <Braces class="h-3.5 w-3.5" />
     </button>
   </template>

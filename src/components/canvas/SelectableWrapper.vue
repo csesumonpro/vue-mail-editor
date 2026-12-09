@@ -3,6 +3,7 @@ import { vTooltip } from "@/directives/tooltip"
 import { computed } from 'vue'
 import { ChevronUp, ChevronDown, Copy, Trash2, GripVertical } from 'lucide-vue-next'
 import { useEditor } from "@/core/useEditor"
+import { useConfig } from '@/core/useConfig'
 import type { SelectionKind } from '@/types/schema'
 
 const props = defineProps<{
@@ -15,6 +16,7 @@ const props = defineProps<{
 }>()
 
 const store = useEditor()
+const labels = useConfig().labels.canvas
 
 const selected = computed(
   () => store.selection.kind === props.kind && store.selection.id === props.id,
@@ -121,14 +123,14 @@ const ringClass = computed(() => {
       <span
         :class="dragHandleClass"
         class="flex cursor-grab items-center px-0.5 active:cursor-grabbing"
-        v-tooltip="'Drag to move'"
+        v-tooltip="labels.dragToMove"
         @click.stop="onClick"
       >
         <GripVertical class="h-3.5 w-3.5" />
       </span>
       <button
         type="button"
-        v-tooltip="'Move up'"
+        v-tooltip="labels.moveUp"
         class="rounded p-0.5 hover:bg-on-accent/20 disabled:opacity-40"
         :disabled="!canMoveUp"
         @click="move(-1)"
@@ -137,7 +139,7 @@ const ringClass = computed(() => {
       </button>
       <button
         type="button"
-        v-tooltip="'Move down'"
+        v-tooltip="labels.moveDown"
         class="rounded p-0.5 hover:bg-on-accent/20 disabled:opacity-40"
         :disabled="!canMoveDown"
         @click="move(1)"
@@ -146,7 +148,7 @@ const ringClass = computed(() => {
       </button>
       <button
         type="button"
-        v-tooltip="'Duplicate'"
+        v-tooltip="labels.duplicate"
         class="rounded p-0.5 hover:bg-on-accent/20"
         @click="duplicate"
       >
@@ -154,7 +156,7 @@ const ringClass = computed(() => {
       </button>
       <button
         type="button"
-        v-tooltip="'Delete'"
+        v-tooltip="labels.delete"
         class="rounded p-0.5 hover:bg-on-accent/20"
         @click="remove"
       >

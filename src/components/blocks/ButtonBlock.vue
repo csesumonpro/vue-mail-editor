@@ -2,9 +2,11 @@
 import type { ButtonValues } from '@/types/schema'
 import { padding, border, justify } from '@/utils/style'
 import RichTextEditor from '@/components/common/RichTextEditor.vue'
+import { useConfig } from '@/core/useConfig'
 
 defineProps<{ values: ButtonValues; editing?: boolean }>()
 const emit = defineEmits<{ update: [patch: Partial<ButtonValues>] }>()
+const labels = useConfig().labels.canvas
 </script>
 
 <template>
@@ -36,7 +38,7 @@ const emit = defineEmits<{ update: [patch: Partial<ButtonValues>] }>()
         :model-value="values.text"
         :editable="editing"
         plain
-        placeholder="Button"
+        :placeholder="labels.buttonPlaceholder"
         @update:model-value="emit('update', { text: $event })"
       />
     </span>

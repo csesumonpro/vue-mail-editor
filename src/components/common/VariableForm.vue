@@ -27,17 +27,18 @@ const emit = defineEmits<{
 }>()
 
 const config = useConfig()
+const labels = config.labels.variables
 // Merge-token literals built in script (a template interpolation can't hold one).
 const display = computed(() => formatToken(props.name, config.variableSyntax))
 const placeholder = computed(() =>
-  config.variableSyntax === 'double' ? '{{ YOUR_VARIABLE }}' : '{{{ YOUR_VARIABLE }}}',
+  formatToken(` ${labels.namePlaceholder} `, config.variableSyntax),
 )
 </script>
 
 <template>
   <div class="flex flex-col gap-3">
     <label v-if="!fallbackOnly" class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-subtle">Name</span>
+      <span class="text-xs font-medium text-subtle">{{ labels.name }}</span>
       <input
         v-if="nameEditable"
         :value="name"
@@ -54,22 +55,22 @@ const placeholder = computed(() =>
     </label>
 
     <label v-if="!fallbackOnly" class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-subtle">Type</span>
+      <span class="text-xs font-medium text-subtle">{{ labels.type }}</span>
       <select
         :value="type"
         class="w-full rounded-md border border-line bg-input px-2 py-1.5 text-xs text-ink outline-none focus:border-brand"
         @change="emit('update:type', ($event.target as HTMLSelectElement).value as DesignVariable['type'])"
       >
-        <option value="string">String</option>
-        <option value="number">Number</option>
+        <option value="string">{{ labels.string }}</option>
+        <option value="number">{{ labels.number }}</option>
       </select>
     </label>
 
     <label class="flex flex-col gap-1">
-      <span class="text-xs font-medium text-subtle">Fallback value</span>
+      <span class="text-xs font-medium text-subtle">{{ labels.fallbackValue }}</span>
       <input
         :value="fallback"
-        placeholder="Value that appears if the variable is empty"
+        :placeholder="labels.fallbackPlaceholder"
         class="w-full rounded-md border border-line bg-input px-2 py-1.5 text-xs text-ink outline-none focus:border-brand"
         @input="emit('update:fallback', ($event.target as HTMLInputElement).value)"
       />

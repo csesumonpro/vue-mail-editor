@@ -3,11 +3,13 @@ import draggable from 'vuedraggable'
 import type { Column, Content } from '@/types/schema'
 import { padding, border } from '@/utils/style'
 import { useEditor } from "@/core/useEditor"
+import { useConfig } from '@/core/useConfig'
 import SelectableWrapper from './SelectableWrapper.vue'
 import ContentRenderer from './ContentRenderer.vue'
 
 defineProps<{ column: Column; rowId: string }>()
 const store = useEditor()
+const labels = useConfig().labels.canvas
 
 const valign: Record<string, string> = {
   top: 'flex-start',
@@ -68,7 +70,7 @@ function onChange(evt: { added?: { element: Content } }) {
         v-if="!column.contents.length"
         class="pointer-events-none absolute inset-1 flex items-center justify-center rounded border border-dashed border-line text-[11px] text-faint"
       >
-        Drop content here
+        {{ labels.dropContent }}
       </div>
     </div>
   </SelectableWrapper>

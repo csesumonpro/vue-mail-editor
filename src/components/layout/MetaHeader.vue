@@ -6,7 +6,9 @@ import { useConfig } from '@/core/useConfig'
 import VariableInput from '@/components/common/VariableInput.vue'
 
 const store = useEditor()
-const meta = useConfig().meta
+const config = useConfig()
+const meta = config.meta
+const labels = config.labels.metadata
 
 // Reply-To / Preview start collapsed (a pill on the right) unless they already
 // carry a value, or their parent row is disabled.
@@ -26,10 +28,10 @@ const FIELD_CLASS =
     <div>
       <!-- From -->
       <div v-if="meta.from" class="cvee-meta-row">
-        <span class="cvee-meta-label">From</span>
+        <span class="cvee-meta-label">{{ labels.from }}</span>
         <input
           :class="FIELD_CLASS"
-          placeholder="Acme &lt;acme@example.com&gt;"
+          :placeholder="labels.fromPlaceholder"
           :value="store.design.meta?.from"
           @input="setMeta({ from: ($event.target as HTMLInputElement).value }, 'from')"
         />
@@ -40,18 +42,18 @@ const FIELD_CLASS =
           :class="store.design.meta?.replyTo ? 'cvee-meta-pill--filled' : ''"
           @click="replyToOpen = true"
         >
-          <Plus class="h-3 w-3" /> Reply-To
+          <Plus class="h-3 w-3" /> {{ labels.replyTo }}
         </button>
       </div>
 
       <!-- Reply-To (collapsible) -->
       <div v-if="meta.replyTo && replyToOpen" class="cvee-meta-row">
         <button type="button" class="cvee-meta-label cvee-meta-label--toggle" @click="replyToOpen = false">
-          Reply-To <ChevronUp class="h-3 w-3" />
+          {{ labels.replyTo }} <ChevronUp class="h-3 w-3" />
         </button>
         <input
           :class="FIELD_CLASS"
-          placeholder="reply@example.com"
+          :placeholder="labels.replyToPlaceholder"
           :value="store.design.meta?.replyTo"
           @input="setMeta({ replyTo: ($event.target as HTMLInputElement).value }, 'replyTo')"
         />
@@ -59,11 +61,11 @@ const FIELD_CLASS =
 
       <!-- Subject -->
       <div v-if="meta.subject" class="cvee-meta-row">
-        <span class="cvee-meta-label">Subject</span>
+        <span class="cvee-meta-label">{{ labels.subject }}</span>
         <VariableInput
           :model-value="store.design.meta?.subject ?? ''"
           :input-class="FIELD_CLASS"
-          placeholder="Subject"
+          :placeholder="labels.subjectPlaceholder"
           @update:model-value="setMeta({ subject: $event }, 'subject')"
         />
         <button
@@ -73,19 +75,19 @@ const FIELD_CLASS =
           :class="store.design.meta?.preview ? 'cvee-meta-pill--filled' : ''"
           @click="previewOpen = true"
         >
-          <Plus class="h-3 w-3" /> Preview
+          <Plus class="h-3 w-3" /> {{ labels.preview }}
         </button>
       </div>
 
       <!-- Preview / preheader (collapsible) -->
       <div v-if="meta.preview && previewOpen" class="cvee-meta-row">
         <button type="button" class="cvee-meta-label cvee-meta-label--toggle" @click="previewOpen = false">
-          Preview <ChevronUp class="h-3 w-3" />
+          {{ labels.preview }} <ChevronUp class="h-3 w-3" />
         </button>
         <VariableInput
           :model-value="store.design.meta?.preview ?? ''"
           :input-class="FIELD_CLASS"
-          placeholder="Inbox preview text"
+          :placeholder="labels.previewPlaceholder"
           @update:model-value="setMeta({ preview: $event }, 'preview')"
         />
       </div>

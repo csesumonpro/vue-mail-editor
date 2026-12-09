@@ -2,9 +2,11 @@
 import type { ParagraphValues } from '@/types/schema'
 import { padding } from '@/utils/style'
 import RichTextEditor from '@/components/common/RichTextEditor.vue'
+import { useConfig } from '@/core/useConfig'
 
 defineProps<{ values: ParagraphValues; editing?: boolean }>()
 const emit = defineEmits<{ update: [patch: Partial<ParagraphValues>] }>()
+const labels = useConfig().labels.canvas
 </script>
 
 <template>
@@ -22,7 +24,7 @@ const emit = defineEmits<{ update: [patch: Partial<ParagraphValues>] }>()
       :model-value="values.text"
       :editable="editing"
       lists
-      placeholder="Write something…"
+      :placeholder="labels.paragraphPlaceholder"
       @update:model-value="emit('update', { text: $event })"
     />
   </div>

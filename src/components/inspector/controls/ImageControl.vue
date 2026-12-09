@@ -3,11 +3,13 @@ defineOptions({ inheritAttrs: false })
 import { ref } from 'vue'
 import { Upload } from 'lucide-vue-next'
 import { useActions } from '@/core/useActions'
+import { useConfig } from '@/core/useConfig'
 
 defineProps<{ modelValue: string }>()
 const emit = defineEmits<{ 'update:modelValue': [string] }>()
 
 const actions = useActions()
+const labels = useConfig().labels.rightpane
 const fileInput = ref<HTMLInputElement | null>(null)
 const uploading = ref(false)
 
@@ -36,12 +38,12 @@ async function onFile(e: Event) {
         alt=""
         class="max-h-full max-w-full object-contain"
       />
-      <span v-else class="text-[11px] text-faint">No image</span>
+      <span v-else class="text-[11px] text-faint">{{ labels.noImage }}</span>
     </div>
     <input
       type="text"
       :value="modelValue"
-      placeholder="Image URL"
+      :placeholder="labels.imageUrl"
       class="w-full rounded-md border border-line bg-input px-2 py-1.5 text-xs text-ink outline-none focus:border-brand"
       @change="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
@@ -52,7 +54,7 @@ async function onFile(e: Event) {
       @click="fileInput?.click()"
     >
       <Upload class="h-3.5 w-3.5" />
-      {{ uploading ? 'Uploading…' : 'Upload image' }}
+      {{ uploading ? labels.uploading : labels.uploadImage }}
     </button>
     <input
       ref="fileInput"

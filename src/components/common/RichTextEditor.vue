@@ -391,7 +391,7 @@ watch(
       @mousedown.prevent
     >
       <div class="px-2 py-1 text-[11px] font-medium uppercase tracking-wide text-faint">
-        Template variables
+        {{ config.labels.variables.templateVariables }}
       </div>
       <div ref="varListEl" class="scroll-thin max-h-48 overflow-y-auto">
         <button
@@ -413,7 +413,7 @@ watch(
         @mouseenter="varActive = filteredVars.length"
       >
         <Plus class="h-3.5 w-3.5" />
-        Create Variable
+        {{ config.labels.variables.createVariable }}
       </button>
     </div>
 

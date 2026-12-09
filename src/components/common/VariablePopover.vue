@@ -37,6 +37,7 @@ const emit = defineEmits<{
 const variables = useVariables()
 const locked = variables.locked
 const config = useConfig()
+const labels = config.labels.variables
 const token = computed(() => formatToken(props.name, config.variableSyntax))
 const popoverEl = ref<HTMLElement | null>(null)
 
@@ -113,8 +114,8 @@ const known = computed(() => props.mode === 'create' || !!variables.get(props.na
 const trimmed = computed(() => localName.value.trim())
 const nameError = computed(() => {
   if (props.mode !== 'create' || !trimmed.value) return ''
-  if (!/^\w+$/.test(trimmed.value)) return 'Use letters, numbers or underscores only (no dots or spaces).'
-  if (variables.exists(trimmed.value)) return 'A variable with this name already exists.'
+  if (!/^\w+$/.test(trimmed.value)) return labels.invalidName
+  if (variables.exists(trimmed.value)) return labels.duplicateName
   return ''
 })
 const valid = computed(() => !!trimmed.value && !nameError.value)
@@ -147,10 +148,10 @@ function create() {
       v-if="mode === 'create'"
       class="mb-2 text-[11px] font-medium uppercase tracking-wide text-faint"
     >
-      Create variable
+      {{ labels.createHeading }}
     </p>
     <p v-else-if="!known" class="mb-2 text-[11px] text-danger">
-      This variable was deleted from the template.
+      {{ labels.deleted }}
     </p>
     <!-- Locked: name/type fields are gone, so the token itself is the heading. -->
     <p v-else-if="locked" class="mb-2 truncate font-mono text-[11px] text-faint">
@@ -176,14 +177,14 @@ function create() {
         :disabled="!valid"
         @mousedown.prevent="create"
       >
-        Create
+        {{ labels.create }}
       </button>
       <button
         type="button"
         class="rounded-md border border-line px-4 py-1.5 text-xs font-medium text-subtle hover:border-brand hover:text-brand-dark"
         @mousedown.prevent="emit('close')"
       >
-        Cancel
+        {{ labels.cancel }}
       </button>
     </div>
     <button
@@ -193,7 +194,7 @@ function create() {
       @mousedown.prevent="emit('delete')"
     >
       <Trash2 class="h-3.5 w-3.5" />
-      Delete variable
+      {{ labels.deleteVariable }}
     </button>
   </div>
 </template>

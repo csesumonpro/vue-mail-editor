@@ -50,9 +50,44 @@ and lists).
 | `toolbar` | `'fixed' \| 'bubble' \| false` | `'fixed'` | Persistent top bar, selection bubble, or no toolbar. |
 | `lists` | `boolean` | `true` | Show bullet / numbered list buttons. |
 | `toolbarItems` | `RteToolbarItem[]` | — | Allowlist of toolbar buttons to show. Overrides `lists`. |
-| `placeholder` | `string` | `'Type here…'` | Empty-state placeholder. |
+| `placeholder` | `string` | `config.labels.textEditor.placeholder` (`'Type here…'`) | Empty-state placeholder; overrides the config label. |
 | `editable` | `boolean` | `true` | Set `false` for a read-only render. |
 | `variables` | `DesignVariable[]` | — | Opt-in template variables (see below). |
+| `lockVariables` | `boolean` | `false` | Allow insertion and fallback editing, but prevent creating or deleting variables. |
+| `config` | `EditorConfig` | — | Configure text-editor and variable labels and variable syntax; resolved on mount. |
+
+Use the `variables` and `lockVariables` props to configure the standalone
+variable registry; `config.variables` and `config.lockVariables` apply to
+`EmailEditor`, not this registry. If no `config` is provided inside an
+`EmailEditor`, `TextEditor` inherits its configuration.
+
+### Labels and variable syntax
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { TextEditor } from 'vue-mail-editor'
+import type { DesignVariable, EditorConfig } from 'vue-mail-editor'
+
+const html = ref('')
+const variables = ref<DesignVariable[]>([])
+const config: EditorConfig = {
+  variableSyntax: 'double',
+  labels: {
+    textEditor: { placeholder: 'Start writing...', insertVariable: 'Add a variable' },
+    variables: { createVariable: 'Create a variable' },
+  },
+}
+</script>
+
+<template>
+  <TextEditor v-model="html" v-model:variables="variables" :config="config" />
+</template>
+```
+
+Changing `config` after mounting does not update the editor; remount it to
+apply new labels or variable syntax. See the [configuration guide](/guide/configuration#other-interface-labels)
+for all label keys.
 
 ### Toolbar styles
 

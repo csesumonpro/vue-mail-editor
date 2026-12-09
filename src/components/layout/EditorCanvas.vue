@@ -107,7 +107,7 @@ onBeforeUnmount(() => ro?.disconnect())
           :srcdoc="previewHtml"
           class="block w-full border-0 bg-white shadow-xl ring-1 ring-black/5"
           :style="{ height: frameHeight + 'px' }"
-          title="Email preview"
+          :title="config.labels.canvas.emailPreview"
           @load="fitFrame"
         />
 

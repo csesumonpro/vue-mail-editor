@@ -2,9 +2,11 @@
 import type { HeadingValues } from '@/types/schema'
 import { padding } from '@/utils/style'
 import RichTextEditor from '@/components/common/RichTextEditor.vue'
+import { useConfig } from '@/core/useConfig'
 
 defineProps<{ values: HeadingValues; editing?: boolean }>()
 const emit = defineEmits<{ update: [patch: Partial<HeadingValues>] }>()
+const labels = useConfig().labels.canvas
 </script>
 
 <template>
@@ -23,7 +25,7 @@ const emit = defineEmits<{ update: [patch: Partial<HeadingValues>] }>()
     <RichTextEditor
       :model-value="values.text"
       :editable="editing"
-      placeholder="Heading"
+      :placeholder="labels.headingPlaceholder"
       @update:model-value="emit('update', { text: $event })"
     />
   </div>

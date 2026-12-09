@@ -45,7 +45,7 @@ const config = {
 | `devices` | `('desktop' \| 'tablet' \| 'mobile')[]` | all three | Which device-preview toggles to show. |
 | `deviceWidths` | `DeviceWidths` | `mobile 375`, `tablet 600`, `desktop` = content width | Override the canvas/preview width (px) per device. |
 | `actions` | `EditorActions` | all on (`saveTemplate` off) | Show/hide built-in top-bar actions. |
-| `labels` | `EditorLabels` | English defaults | Rename built-in action labels & tooltips. |
+| `labels` | `EditorLabels` | English defaults | Customize interface text, action tooltips, and block names. |
 | `labeledActions` | `boolean` | `false` | Show text labels on the Save/Export buttons (icon-only otherwise). |
 | `variableSyntax` | `'double' \| 'triple'` | `'triple'` | Merge-token delimiter: <code v-pre>{{name}}</code> vs <code v-pre>{{{name}}}</code>. |
 | `variables` | `DesignVariable[]` | `[]` | [Predefined template variables](/guide/variables#predefining-variables) seeded into new designs. |
@@ -120,9 +120,12 @@ Preview support <code v-pre>{{</code> variables). It's **off by default** — op
 ```ts
 const config: EditorConfig = {
   meta: true,                                 // show all four fields
-  // meta: { from: true, subject: true },     // or pick fields
+  // meta: { replyTo: false, preview: false }, // show only From and Subject
 }
 ```
+
+When `meta` is an object, omitted fields default to `true`; set fields to
+`false` to hide them.
 
 All four fields are stored on **`design.meta`** (`subject`, `from`, `replyTo`,
 `preview`) — read them from the saved design when you send. Subject/from/reply-to
@@ -244,8 +247,8 @@ click or <kbd>Esc</kbd> exits).
 
 ## `labels` — rename built-ins
 
-Relabel button text and tooltips without replacing the top bar. Every key is
-optional; unset keys keep their defaults.
+Relabel interface text, tooltips, and block names. Every key is optional; unset
+keys keep their defaults.
 
 ::: code-group
 
@@ -258,6 +261,7 @@ const config: EditorConfig = {
     saveTemplate: 'Save template',
     undo: 'Undo', redo: 'Redo', preview: 'Preview', fullscreen: 'Fullscreen',
     templates: 'Templates', new: 'New design', import: 'Import JSON',
+    blocks: [{ type: 'paragraph', label: 'Paragraph' }, { type: 'image', label: 'Picture' }],
   },
 }
 ```
@@ -271,6 +275,7 @@ const config = {
     saveTemplate: 'Save template',
     undo: 'Undo', redo: 'Redo', preview: 'Preview', fullscreen: 'Fullscreen',
     templates: 'Templates', new: 'New design', import: 'Import JSON',
+    blocks: [{ type: 'paragraph', label: 'Paragraph' }, { type: 'image', label: 'Picture' }],
   },
 }
 ```
@@ -278,6 +283,102 @@ const config = {
 :::
 
 `brand` only applies when you have **not** overridden the `#header-brand` slot.
+Block labels apply to the palette tooltip and inspector, including custom blocks.
+Omitted block types use their definition's label, or their type if unregistered.
+
+### Properties pane labels
+
+Use `labels.rightpane` to translate the properties pane. All keys are optional
+and default to English:
+
+```ts
+const config: EditorConfig = {
+  labels: {
+    blocks: [{ type: 'heading', label: 'Title' }],
+    rightpane: {
+      content: 'Contents',
+      style: 'Appearance',
+      font: 'Typeface',
+      tag: 'Heading level',
+      link: 'Link URL',
+      settingsTitle: 'Settings for {name}',
+    },
+  },
+}
+```
+
+`settingsTitle` and `delete` use `{name}` for the selected item's name;
+`unknownControl` uses `{type}`. Custom inspectors keep their own text; use
+your own translated strings when defining custom blocks. Font and social
+network names, units and user-authored content are not translated.
+
+The available `rightpane` keys are:
+
+```text
+body, row, column, settings, settingsTitle, duplicate, delete, deleteContainer,
+close, selectionPath, noEditableProperties, unknownControl,
+general, content, style, background, links, spacing, layout, border, responsive,
+icons, items, contentWidth, font, textColor, direction, pageColor, emailColor,
+backgroundImage, linkColor, padding, rowColor, columnsColor, align, fullWidth,
+radius, stackOnMobile, hideOnMobile, hideOnDesktop, color, text, tag, link, size,
+weight, lineHeight, letterSpacing, label, target, innerPadding, containerPadding,
+image, altText, width, autoHeight, height, thickness, shape, separator, html,
+h1, h2, h3, h4, ltr, rtl, newTab, sameTab, solid, dashed, dotted, top, middle,
+bottom, light, normal, medium, semiBold, bold, circle, square, horizontal,
+vertical, noImage, imageUrl, uploading, uploadImage, cover, contain, auto, repeat,
+noRepeat, repeatX, repeatY, custom, profileUrl, customIconRequired,
+customIconOptional, url, addItem, transparent, transparentPlaceholder,
+topAbbreviation, rightAbbreviation, bottomAbbreviation, leftAbbreviation,
+linkSides, unlinkSides
+```
+
+### Other interface labels
+
+The optional `labels.leftpane`, `labels.canvas`, `labels.topbar`,
+`labels.metadata`, `labels.dialogs`, `labels.variables` and `labels.textEditor`
+objects cover the remaining interface. For example:
+
+```ts
+const config: EditorConfig = {
+  labels: {
+    leftpane: { container: 'Layout', twoColumns: 'Two columns' },
+    canvas: { emptyEmail: 'No content yet', moveUp: 'Move earlier' },
+    topbar: { darkMode: 'Switch to dark mode', exitPreview: 'Close preview' },
+    metadata: { subject: 'Email subject', subjectPlaceholder: 'Enter a subject' },
+    dialogs: { copy: 'Copy HTML', download: 'Download HTML' },
+    variables: { createVariable: 'Add variable' },
+    textEditor: { linkUrl: 'Enter a link URL' },
+  },
+}
+```
+
+Each key defaults to English. Available keys:
+
+```text
+leftpane: container, close, oneColumn, twoColumns, threeColumns, fourColumns, addRow
+canvas: emptyEmail, emptyHint, dropContent, dragToMove, moveUp, moveDown,
+  duplicate, delete, settings, emailPreview, headingPlaceholder,
+  paragraphPlaceholder, buttonPlaceholder
+topbar: desktop, tablet, mobile, exitPreview, lightMode, darkMode,
+  exitFullscreen, newConfirmation, newCreated, designLoaded, importFailed,
+  readFailed, invalidDesign, invalidJson, unsupportedVersion, templateName
+metadata: from, replyTo, subject, preview, fromPlaceholder, replyToPlaceholder,
+  subjectPlaceholder, previewPlaceholder
+dialogs: chooseTemplate, templateLoaded, exportHtml, showFallbackValues,
+  preview, code, copy, download, copied, copyFailed, downloaded, close
+variables: templateVariables, createVariable, createHeading, deleted,
+  invalidName, duplicateName, name, namePlaceholder, type, string, number,
+  fallbackValue, fallbackPlaceholder, create, cancel, deleteVariable
+textEditor: placeholder, linkUrl, insertVariable
+```
+
+Keep the placeholders `{layout}` in `leftpane.addRow`, `{name}` in
+`dialogs.templateLoaded`, and `{version}` and `{expected}` in
+`topbar.unsupportedVersion`. The standalone `TextEditor` accepts `config`
+for its text editor and variable labels. Configuration is resolved on mount;
+remount to change language.
+Starter block contents and built-in template names and descriptions are not
+translated. You can supply your own templates using `config.templates`.
 
 ## `labeledActions` — Save / Export button style
 

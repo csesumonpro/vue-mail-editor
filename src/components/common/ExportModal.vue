@@ -64,29 +64,29 @@ async function copy() {
   try {
     await navigator.clipboard.writeText(html.value)
     copied.value = true
-    notify('HTML copied to clipboard')
+    notify(config.labels.dialogs.copied)
     setTimeout(() => (copied.value = false), 1500)
   } catch {
-    notify('Copy failed', 'error')
+    notify(config.labels.dialogs.copyFailed, 'error')
   }
 }
 
 function download() {
   downloadText(html.value, 'email.html', 'text/html')
-  notify('HTML downloaded')
+  notify(config.labels.dialogs.downloaded)
 }
 </script>
 
 <template>
   <ModalShell :open="open" max-width="max-w-5xl" fill @close="emit('close')">
-    <template #header>Export HTML</template>
+    <template #header>{{ config.labels.dialogs.exportHtml }}</template>
     <template #header-actions>
       <label
         v-if="hasVariables"
         class="flex cursor-pointer items-center gap-1.5 text-xs text-subtle"
       >
         <input v-model="useFallback" type="checkbox" class="accent-black" />
-        Show fallback values
+        {{ config.labels.dialogs.showFallbackValues }}
       </label>
       <div class="flex rounded-md border border-line p-0.5 text-xs">
         <button
@@ -95,7 +95,7 @@ function download() {
           :class="tab === 'preview' ? 'bg-brand text-on-accent' : 'text-subtle'"
           @click="tab = 'preview'"
         >
-          Preview
+          {{ config.labels.dialogs.preview }}
         </button>
         <button
           type="button"
@@ -103,7 +103,7 @@ function download() {
           :class="tab === 'code' ? 'bg-brand text-on-accent' : 'text-subtle'"
           @click="tab = 'code'"
         >
-          Code
+          {{ config.labels.dialogs.code }}
         </button>
       </div>
       <button
@@ -112,7 +112,7 @@ function download() {
         @click="copy"
       >
         <component :is="copied ? Check : Copy" class="h-3.5 w-3.5" />
-        Copy
+        {{ config.labels.dialogs.copy }}
       </button>
       <button
         type="button"
@@ -120,7 +120,7 @@ function download() {
         @click="download"
       >
         <Download class="h-3.5 w-3.5" />
-        Download
+        {{ config.labels.dialogs.download }}
       </button>
     </template>
 
@@ -129,7 +129,7 @@ function download() {
         v-if="tab === 'preview'"
         :srcdoc="html"
         class="h-full w-full border-0 bg-surface"
-        title="Email preview"
+        :title="config.labels.canvas.emailPreview"
       />
       <pre
         v-else

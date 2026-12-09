@@ -2,14 +2,15 @@ import type { Content, ContentType } from '@/types/schema'
 import { DEFAULT_FONT } from '@/config/fonts'
 import { box, noBorder } from '@/config/defaults'
 import { uid } from '@/utils/id'
+import type { BlockContentDefaults } from '@/api/config'
 
 /**
  * Default value bags for each content block. Phase 3's block registry imports
  * these so rendering, the inspector, and export all start from one source.
  */
-export const blockDefaults: { [K in ContentType]: () => Content<K>['values'] } = {
-  heading: () => ({
-    text: 'Your headline here',
+export const blockDefaults: { [K in ContentType]: (content?: BlockContentDefaults) => Content<K>['values'] } = {
+  heading: (content) => ({
+    text: content?.heading ?? 'Your headline here',
     level: 'h2',
     fontFamily: DEFAULT_FONT,
     fontSize: 26,
@@ -21,8 +22,8 @@ export const blockDefaults: { [K in ContentType]: () => Content<K>['values'] } =
     href: '',
     padding: box(10, 10, 10, 10),
   }),
-  paragraph: () => ({
-    text: 'This is a paragraph of text. Click to edit and replace it with your own content.',
+  paragraph: (content) => ({
+    text: content?.paragraph ?? 'This is a paragraph of text. Click to edit and replace it with your own content.',
     fontFamily: DEFAULT_FONT,
     fontSize: 14,
     color: '#4b5563',
@@ -30,8 +31,8 @@ export const blockDefaults: { [K in ContentType]: () => Content<K>['values'] } =
     lineHeight: 1.6,
     padding: box(10, 10, 10, 10),
   }),
-  button: () => ({
-    text: 'Click me',
+  button: (content) => ({
+    text: content?.button ?? 'Click me',
     href: '#',
     target: '_blank',
     backgroundColor: '#2563eb',
@@ -46,8 +47,8 @@ export const blockDefaults: { [K in ContentType]: () => Content<K>['values'] } =
     align: 'center',
     fullWidth: false,
   }),
-  image: () => ({
-    src: 'https://placehold.co/560x280/e2e8f0/64748b?text=Image',
+  image: (content) => ({
+    src: content?.imageUrl ?? 'https://placehold.co/560x280/e2e8f0/64748b?text=Image',
     alt: '',
     width: 560,
     autoWidth: true,
@@ -82,12 +83,12 @@ export const blockDefaults: { [K in ContentType]: () => Content<K>['values'] } =
     align: 'center',
     padding: box(10, 10, 10, 10),
   }),
-  menu: () => ({
-    items: [
+  menu: (content) => ({
+    items: (content?.menu ?? [
       { text: 'Home', url: '#' },
       { text: 'About', url: '#' },
       { text: 'Contact', url: '#' },
-    ],
+    ]).map((item) => ({ ...item })),
     layout: 'horizontal',
     fontFamily: DEFAULT_FONT,
     fontSize: 14,
@@ -97,16 +98,16 @@ export const blockDefaults: { [K in ContentType]: () => Content<K>['values'] } =
     align: 'center',
     padding: box(10, 10, 10, 10),
   }),
-  html: () => ({
-    html: '<p style="text-align:center;color:#64748b">Your custom HTML</p>',
+  html: (content) => ({
+    html: content?.html ?? '<p style="text-align:center;color:#64748b">Your custom HTML</p>',
   }),
 }
 
 /** Create a fresh content node of the given type with default values. */
-export function createContent<T extends ContentType>(type: T): Content<T> {
+export function createContent<T extends ContentType>(type: T, content?: BlockContentDefaults): Content<T> {
   return {
     id: uid('el'),
     type,
-    values: blockDefaults[type]() as Content<T>['values'],
+    values: blockDefaults[type](content) as Content<T>['values'],
   } as Content<T>
 }

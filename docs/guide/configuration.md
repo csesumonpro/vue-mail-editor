@@ -46,6 +46,7 @@ const config = {
 | `deviceWidths` | `DeviceWidths` | `mobile 375`, `tablet 600`, `desktop` = content width | Override the canvas/preview width (px) per device. |
 | `actions` | `EditorActions` | all on (`saveTemplate` off) | Show/hide built-in top-bar actions. |
 | `labels` | `EditorLabels` | English defaults | Customize interface text, action tooltips, and block names. |
+| `blockContent` | `BlockContentDefaults` | English defaults | Initial content for built-in blocks. |
 | `labeledActions` | `boolean` | `false` | Show text labels on the Save/Export buttons (icon-only otherwise). |
 | `variableSyntax` | `'double' \| 'triple'` | `'triple'` | Merge-token delimiter: <code v-pre>{{name}}</code> vs <code v-pre>{{{name}}}</code>. |
 | `variables` | `DesignVariable[]` | `[]` | [Predefined template variables](/guide/variables#predefining-variables) seeded into new designs. |
@@ -377,8 +378,36 @@ Keep the placeholders `{layout}` in `leftpane.addRow`, `{name}` in
 `topbar.unsupportedVersion`. The standalone `TextEditor` accepts `config`
 for its text editor and variable labels. Configuration is resolved on mount;
 remount to change language.
-Starter block contents and built-in template names and descriptions are not
-translated. You can supply your own templates using `config.templates`.
+Built-in template names, descriptions, and contents are not translated.
+You can supply your own templates using `config.templates`.
+
+## `blockContent` — initial block content
+
+Provide the content used when a built-in block is created. Omitted fields keep
+their defaults:
+
+```ts
+const config: EditorConfig = {
+  blockContent: {
+    heading: 'Your title',
+    paragraph: 'Write your message here.',
+    button: 'Learn more',
+    imageUrl: 'https://example.com/placeholder.png',
+    menu: [
+      { text: 'Start', url: '#' },
+      { text: 'Contact us', url: '#' },
+    ],
+    menuItem: 'New link',
+    html: '<p>Your HTML goes here.</p>',
+  },
+}
+```
+
+These values also apply to the initial heading, paragraph, and button in a new
+design. They do not change loaded or saved designs, custom blocks, or built-in
+templates. The HTML value is markup, and `imageUrl` replaces the entire
+placeholder image URL. As with other configuration, remount to apply changes.
+`menuItem` sets the text for additional items created in the menu inspector.
 
 ## `labeledActions` — Save / Export button style
 

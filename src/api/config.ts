@@ -1,6 +1,7 @@
-import type { Device, DesignVariable } from "@/types/schema";
+import type { Device, DesignVariable, MenuItem } from "@/types/schema";
 import type { TemplateDef } from "@/config/templates";
 import type { VariableSyntax } from "@/utils/variableToken";
+import { deepClone } from "@/utils/clone";
 import { resolveInterfaceLabels } from "./interfaceLabels";
 
 export type { TemplateDef };
@@ -281,6 +282,17 @@ export interface EditorLabels {
   rightpane?: RightPaneLabels;
 }
 
+/** Initial content for built-in blocks, separate from interface labels. */
+export interface BlockContentDefaults {
+  heading?: string;
+  paragraph?: string;
+  button?: string;
+  imageUrl?: string;
+  menu?: MenuItem[];
+  menuItem?: string;
+  html?: string;
+}
+
 export interface EditorConfig {
   /** Default email content width for new designs. */
   contentWidth?: number;
@@ -292,6 +304,8 @@ export interface EditorConfig {
   actions?: EditorActions;
   /** Rename action and block labels/tooltips. */
   labels?: EditorLabels;
+  /** Override the initial content of built-in blocks. */
+  blockContent?: BlockContentDefaults;
   /**
    * Show text labels on the primary Save/Export buttons. Off by default — they
    * render icon-only (with the label as a tooltip). Set `true` for labeled
@@ -349,6 +363,7 @@ export interface ResolvedConfig {
   actions: Required<EditorActions>;
   labels: Omit<Required<EditorLabels>, keyof InterfaceLabels> &
     ResolvedInterfaceLabels;
+  blockContent: BlockContentDefaults;
   templates?: TemplateDef[];
   autosaveMs: number;
   variables: DesignVariable[];
@@ -394,6 +409,7 @@ export function resolveConfig(c?: EditorConfig): ResolvedConfig {
       blocks: c?.labels?.blocks ?? [],
       ...resolveInterfaceLabels(c?.labels),
     },
+    blockContent: c?.blockContent ? deepClone(c.blockContent) : {},
     templates: c?.templates,
     autosaveMs: c?.autosaveMs ?? 800,
     variables: c?.variables ?? [],

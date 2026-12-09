@@ -11,7 +11,8 @@ const props = defineProps<{
   itemKind?: 'social' | 'menu'
 }>()
 const emit = defineEmits<{ 'update:modelValue': [Item[]] }>()
-const labels = useConfig().labels.rightpane
+const config = useConfig()
+const labels = config.labels.rightpane
 
 const networks = [
   ...SOCIAL_NETWORKS.map((n) => ({ value: n.key, label: n.label })),
@@ -19,7 +20,7 @@ const networks = [
 ]
 
 function newItem(): Item {
-  if (props.itemKind === 'menu') return { text: 'Link', url: '#' }
+  if (props.itemKind === 'menu') return { text: config.blockContent.menuItem ?? 'Link', url: '#' }
   return { network: 'facebook', url: 'https://' }
 }
 

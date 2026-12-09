@@ -33,6 +33,7 @@ export type {
   EditorConfig,
   EditorActions,
   EditorLabels,
+  BlockContentDefaults,
   RightPaneLabels,
   InterfaceLabels,
   LeftPane,

@@ -76,7 +76,10 @@ const registry = createRegistry({
 })
 provide(BLOCKS_KEY, registry)
 provide(CONFIG_KEY, config)
-const store = createEditor({ createContent: (type) => registry.create(type) })
+const store = createEditor({
+  createContent: (type) => registry.create(type),
+  blockContent: config.blockContent,
+})
 provide(EDITOR_KEY, store)
 
 const showExport = ref(false)

@@ -15,6 +15,7 @@ import { createRow } from '@/config/defaults'
 import { createDesign } from '@/config/seed'
 import { deepClone } from '@/utils/clone'
 import { uid } from '@/utils/id'
+import type { BlockContentDefaults } from '@/api/config'
 
 const HISTORY_LIMIT = 50
 /** Edits sharing a key within this window coalesce into one undo step. */
@@ -28,11 +29,12 @@ const COALESCE_MS = 700
 export interface CreateEditorOptions {
   /** Registry-aware factory for a content node of a given type. */
   createContent: (type: ContentType) => Content | null
+  blockContent?: BlockContentDefaults
 }
 
 export function createEditor(opts: CreateEditorOptions) {
   /* State ------------------------------------------------------------- */
-  const design = ref<Design>(createDesign())
+  const design = ref<Design>(createDesign(opts.blockContent))
   const selection = ref<Selection>({ kind: 'body', id: null })
   const device = ref<Device>('desktop')
   const previewMode = ref(false)
@@ -339,7 +341,7 @@ export function createEditor(opts: CreateEditorOptions) {
 
   function resetDesign() {
     record()
-    design.value = createDesign()
+    design.value = createDesign(opts.blockContent)
     selectBody()
   }
 

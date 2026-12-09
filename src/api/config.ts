@@ -1,7 +1,6 @@
 import type { Device, DesignVariable } from "@/types/schema";
 import type { TemplateDef } from "@/config/templates";
 import type { VariableSyntax } from "@/utils/variableToken";
-import { resolveRightPaneLabels } from "./rightPaneLabels";
 import { resolveInterfaceLabels } from "./interfaceLabels";
 
 export type { TemplateDef };
@@ -330,6 +329,7 @@ export interface EditorConfig {
 export type InterfaceLabels = Pick<
   EditorLabels,
   | "leftpane"
+  | "rightpane"
   | "canvas"
   | "topbar"
   | "metadata"
@@ -347,8 +347,8 @@ export interface ResolvedConfig {
   devices: Device[];
   deviceWidths: { desktop?: number; tablet: number; mobile: number };
   actions: Required<EditorActions>;
-  labels: Omit<Required<EditorLabels>, "rightpane" | keyof InterfaceLabels> &
-    ResolvedInterfaceLabels & { rightpane: ResolvedRightPaneLabels };
+  labels: Omit<Required<EditorLabels>, keyof InterfaceLabels> &
+    ResolvedInterfaceLabels;
   templates?: TemplateDef[];
   autosaveMs: number;
   variables: DesignVariable[];
@@ -392,7 +392,6 @@ export function resolveConfig(c?: EditorConfig): ResolvedConfig {
       new: c?.labels?.new ?? "New design",
       import: c?.labels?.import ?? "Import design JSON",
       blocks: c?.labels?.blocks ?? [],
-      rightpane: resolveRightPaneLabels(c?.labels?.rightpane),
       ...resolveInterfaceLabels(c?.labels),
     },
     templates: c?.templates,

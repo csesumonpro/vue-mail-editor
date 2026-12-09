@@ -7,18 +7,20 @@ import type { AnyBlockDefinition } from '@/api/types'
 import { createRow } from '@/config/defaults'
 import { useEditor } from '@/core/useEditor'
 import { useBlocks } from '@/core/registry'
+import { useConfig } from '@/core/useConfig'
 
 const store = useEditor()
 const blocks = useBlocks()
+const labels = useConfig().labels.leftpane
 const containerOpen = ref(false)
 
 const layoutBlocks = [
-  { label: '1 Column', cells: [12] },
-  { label: '2 Columns', cells: [6, 6] },
-  { label: '3 Columns', cells: [4, 4, 4] },
-  { label: '4 Columns', cells: [3, 3, 3, 3] },
-  { label: '1 : 2', cells: [4, 8] },
-  { label: '2 : 1', cells: [8, 4] },
+  { id: 'one', label: labels.oneColumn, cells: [12] },
+  { id: 'two', label: labels.twoColumns, cells: [6, 6] },
+  { id: 'three', label: labels.threeColumns, cells: [4, 4, 4] },
+  { id: 'four', label: labels.fourColumns, cells: [3, 3, 3, 3] },
+  { id: 'one-two', label: '1 : 2', cells: [4, 8] },
+  { id: 'two-one', label: '2 : 1', cells: [8, 4] },
 ]
 
 // Clone palette items into real design nodes when dragged onto the canvas.
@@ -38,7 +40,7 @@ const cloneLayout = (l: { cells: number[] }) => createRow(l.cells)
       <!-- Container (layouts) toggle -->
       <button
         type="button"
-        v-tooltip:right="'Container'"
+        v-tooltip:right="labels.container"
         class="flex h-10 w-10 items-center justify-center rounded-lg transition"
         :class="
           containerOpen
@@ -66,7 +68,7 @@ const cloneLayout = (l: { cells: number[] }) => createRow(l.cells)
         <template #item="{ element }">
           <button
             type="button"
-            v-tooltip:right="element.label"
+            v-tooltip:right="blocks.getLabel(element.type)"
             class="flex h-10 w-10 cursor-grab items-center justify-center rounded-lg text-subtle transition hover:bg-hover hover:text-ink active:scale-95"
             @click="store.addBlock(element.type)"
           >
@@ -83,11 +85,11 @@ const cloneLayout = (l: { cells: number[] }) => createRow(l.cells)
     >
       <div class="flex items-center justify-between border-b border-line px-3 py-2.5">
         <span class="text-xs font-semibold uppercase tracking-wide text-subtle">
-          Container
+          {{ labels.container }}
         </span>
         <button
           type="button"
-          title="Close"
+          :title="labels.close"
           class="flex h-6 w-6 items-center justify-center rounded text-faint transition hover:bg-hover hover:text-ink"
           @click="containerOpen = false"
         >
@@ -100,7 +102,7 @@ const cloneLayout = (l: { cells: number[] }) => createRow(l.cells)
         :group="rowGroup"
         :clone="cloneLayout"
         :sort="false"
-        item-key="label"
+        item-key="id"
         class="scroll-thin flex-1 space-y-2 overflow-y-auto p-3"
         @start="store.beginDrag()"
         @end="store.endDrag()"
@@ -108,7 +110,7 @@ const cloneLayout = (l: { cells: number[] }) => createRow(l.cells)
         <template #item="{ element }">
           <button
             type="button"
-            :title="`Add ${element.label} row`"
+            :title="labels.addRow.replace('{layout}', element.label)"
             class="flex w-full cursor-grab items-center gap-1 rounded-lg border border-line bg-panel p-2 shadow-sm transition hover:border-brand hover:shadow active:scale-95"
             @click="store.addRow(element.cells)"
           >

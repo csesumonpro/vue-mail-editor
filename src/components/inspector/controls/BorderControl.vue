@@ -2,11 +2,13 @@
 defineOptions({ inheritAttrs: false })
 import type { BorderValue } from '@/types/schema'
 import { usePatch } from '@/composables/usePatch'
+import { useConfig } from '@/core/useConfig'
 import ColorControl from './ColorControl.vue'
 
 const props = defineProps<{ modelValue: BorderValue }>()
 const emit = defineEmits<{ 'update:modelValue': [BorderValue] }>()
 const patch = usePatch(props, emit)
+const labels = useConfig().labels.rightpane
 </script>
 
 <template>
@@ -16,7 +18,7 @@ const patch = usePatch(props, emit)
         type="number"
         min="0"
         :value="modelValue.width"
-        title="Width"
+        :title="labels.width"
         class="w-16 rounded-md border border-line bg-input px-2 py-1.5 text-xs text-ink outline-none focus:border-brand"
         @input="patch({ width: Math.max(0, Number(($event.target as HTMLInputElement).value)) })"
       />
@@ -25,9 +27,9 @@ const patch = usePatch(props, emit)
         class="flex-1 rounded-md border border-line bg-input px-2 py-1.5 text-xs text-ink outline-none focus:border-brand"
         @change="patch({ style: ($event.target as HTMLSelectElement).value as BorderValue['style'] })"
       >
-        <option value="solid">Solid</option>
-        <option value="dashed">Dashed</option>
-        <option value="dotted">Dotted</option>
+        <option value="solid">{{ labels.solid }}</option>
+        <option value="dashed">{{ labels.dashed }}</option>
+        <option value="dotted">{{ labels.dotted }}</option>
       </select>
     </div>
     <ColorControl

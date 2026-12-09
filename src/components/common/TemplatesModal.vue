@@ -20,7 +20,7 @@ const templates = computed(() => config.templates ?? TEMPLATES)
 
 function pick(t: TemplateDef) {
   store.loadDesign(t.build())
-  notify(`Loaded “${t.name}” template`)
+  notify(config.labels.dialogs.templateLoaded.replace('{name}', t.name))
   emit('close')
 }
 </script>
@@ -29,7 +29,7 @@ function pick(t: TemplateDef) {
   <ModalShell :open="open" max-width="max-w-3xl" @close="emit('close')">
     <template #header>
       <LayoutTemplate class="h-4 w-4" />
-      Choose a template
+      {{ config.labels.dialogs.chooseTemplate }}
     </template>
 
     <div class="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">

@@ -67,9 +67,14 @@ const emit = defineEmits<{
 const controlled = props.modelValue != null
 
 // Per-instance registry, config + editor state.
-const registry = createRegistry({ blocks: props.blocks, disabled: props.disabledBlocks })
-provide(BLOCKS_KEY, registry)
 const config = resolveConfig(props.config)
+const registry = createRegistry({
+  blocks: props.blocks,
+  disabled: props.disabledBlocks,
+  labels: config.labels.blocks,
+  config,
+})
+provide(BLOCKS_KEY, registry)
 provide(CONFIG_KEY, config)
 const store = createEditor({ createContent: (type) => registry.create(type) })
 provide(EDITOR_KEY, store)
@@ -86,7 +91,7 @@ async function doSave() {
   else downloadDesign(store.design)
 }
 async function doSaveTemplate() {
-  const name = window.prompt('Template name')
+  const name = window.prompt(config.labels.topbar.templateName)
   if (!name) return
   const payload: TemplatePayload = { name, design: store.design }
   if (props.onSaveTemplate) await props.onSaveTemplate(payload)
@@ -277,7 +282,7 @@ onMounted(() => emit('ready', api))
       <button
         v-show="!store.previewMode && !store.inspectorOpen"
         type="button"
-        v-tooltip:left="'Settings'"
+        v-tooltip:left="config.labels.canvas.settings"
         class="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-subtle shadow-md transition hover:border-ink hover:text-ink"
         @click="store.openInspector()"
       >

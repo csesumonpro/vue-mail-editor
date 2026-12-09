@@ -2,10 +2,12 @@
 import { computed } from 'vue'
 import draggable from 'vuedraggable'
 import { useEditor } from "@/core/useEditor"
+import { useConfig } from '@/core/useConfig'
 import { padding, bgImage } from '@/utils/style'
 import RowRenderer from './RowRenderer.vue'
 
 const store = useEditor()
+const labels = useConfig().labels.canvas
 const body = computed(() => store.design.body)
 
 const selected = computed(() => store.selection.kind === 'body')
@@ -59,8 +61,8 @@ const rowGroup = { name: 'rows', pull: true, put: ['rows'] }
       class="pointer-events-none flex min-h-40 flex-col items-center justify-center gap-1 text-center text-faint"
     >
       <slot name="empty">
-        <p class="text-sm font-medium">Empty email</p>
-        <p class="text-xs">Drag a block from the left to get started.</p>
+        <p class="text-sm font-medium">{{ labels.emptyEmail }}</p>
+        <p class="text-xs">{{ labels.emptyHint }}</p>
       </slot>
     </div>
   </div>

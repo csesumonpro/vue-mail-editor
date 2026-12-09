@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ControlDef } from '@/config/inspector'
+import { useConfig } from '@/core/useConfig'
 
 import ControlField from './controls/ControlField.vue'
 import TextControl from './controls/TextControl.vue'
@@ -21,6 +22,7 @@ import ListControl from './controls/ListControl.vue'
 
 const props = defineProps<{ def: ControlDef; modelValue: unknown }>()
 const emit = defineEmits<{ 'update:modelValue': [unknown] }>()
+const labels = useConfig().labels.rightpane
 
 const map = {
   text: TextControl,
@@ -75,6 +77,6 @@ function update(v: unknown) {
       :allow-transparent="def.type === 'color'"
       @update:model-value="update"
     />
-    <span v-else class="text-[11px] text-faint">Unknown control “{{ def.type }}”</span>
+    <span v-else class="text-[11px] text-faint">{{ labels.unknownControl.replace('{type}', def.type) }}</span>
   </ControlField>
 </template>

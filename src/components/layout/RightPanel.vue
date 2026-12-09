@@ -4,18 +4,18 @@ import { computed } from 'vue'
 import { X, Copy, Trash2, ChevronRight } from 'lucide-vue-next'
 import { useEditor } from '@/core/useEditor'
 import { useBlocks } from '@/core/registry'
+import { useConfig } from '@/core/useConfig'
 import type { SelectionKind } from '@/types/schema'
 import type { ControlDef, InspectorSchema } from '@/config/inspector'
-import {
-  bodyInspector,
-  rowInspector,
-  columnInspector,
-} from '@/config/inspectorSchemas'
+import { createInspectorSchemas } from '@/config/inspectorSchemas'
 import Accordion from '@/components/inspector/Accordion.vue'
 import InspectorControl from '@/components/inspector/InspectorControl.vue'
 
 const store = useEditor()
 const blocks = useBlocks()
+const config = useConfig()
+const labels = config.labels.rightpane
+const { bodyInspector, rowInspector, columnInspector } = createInspectorSchemas(config)
 
 interface Target {
   title: string
@@ -28,7 +28,7 @@ const target = computed<Target | null>(() => {
   const sel = store.selection
   if (sel.kind === 'body') {
     return {
-      title: 'Body',
+      title: labels.body,
       schema: bodyInspector,
       values: store.design.body.values as unknown as Record<string, unknown>,
       update: (patch, key) => store.updateBodyValues(patch, key),
@@ -38,7 +38,7 @@ const target = computed<Target | null>(() => {
     const row = store.findRow(sel.id)
     if (!row) return null
     return {
-      title: 'Row',
+      title: labels.row,
       schema: rowInspector,
       values: row.values as unknown as Record<string, unknown>,
       update: (patch, key) => store.updateRowValues(sel.id!, patch, key),
@@ -48,7 +48,7 @@ const target = computed<Target | null>(() => {
     const found = store.findColumn(sel.id)
     if (!found) return null
     return {
-      title: 'Column',
+      title: labels.column,
       schema: columnInspector,
       values: found.column.values as unknown as Record<string, unknown>,
       update: (patch, key) => store.updateColumnValues(sel.id!, patch, key),
@@ -59,7 +59,7 @@ const target = computed<Target | null>(() => {
     if (!found) return null
     const def = blocks.get(found.content.type)
     return {
-      title: def?.label ?? found.content.type,
+      title: blocks.getLabel(found.content.type),
       schema: def?.inspector ?? [],
       values: found.content.values as unknown as Record<string, unknown>,
       update: (patch, key) => store.updateContentValues(sel.id!, patch, key),
@@ -78,22 +78,21 @@ interface Crumb {
 }
 const crumbs = computed<Crumb[]>(() => {
   const sel = store.selection
-  const list: Crumb[] = [{ label: 'Body', kind: 'body', id: store.design.body.id }]
+  const list: Crumb[] = [{ label: labels.body, kind: 'body', id: store.design.body.id }]
   if (sel.kind === 'row' && sel.id) {
-    list.push({ label: 'Row', kind: 'row', id: sel.id })
+    list.push({ label: labels.row, kind: 'row', id: sel.id })
   } else if (sel.kind === 'column' && sel.id) {
     const f = store.findColumn(sel.id)
     if (f) {
-      list.push({ label: 'Row', kind: 'row', id: f.row.id })
-      list.push({ label: 'Column', kind: 'column', id: f.column.id })
+      list.push({ label: labels.row, kind: 'row', id: f.row.id })
+      list.push({ label: labels.column, kind: 'column', id: f.column.id })
     }
   } else if (sel.kind === 'content' && sel.id) {
     const f = store.findContent(sel.id)
     if (f) {
-      const def = blocks.get(f.content.type)
-      list.push({ label: 'Row', kind: 'row', id: f.row.id })
-      list.push({ label: 'Column', kind: 'column', id: f.column.id })
-      list.push({ label: def?.label ?? f.content.type, kind: 'content', id: f.content.id })
+      list.push({ label: labels.row, kind: 'row', id: f.row.id })
+      list.push({ label: labels.column, kind: 'column', id: f.column.id })
+      list.push({ label: blocks.getLabel(f.content.type), kind: 'content', id: f.content.id })
     }
   }
   return list
@@ -143,7 +142,9 @@ const canDuplicate = computed(
 )
 const canDelete = computed(() => sel.value.kind !== 'body' && sel.value.kind !== null)
 const deleteLabel = computed(() =>
-  sel.value.kind === 'column' ? 'Delete container' : `Delete ${target.value?.title.toLowerCase()}`,
+  sel.value.kind === 'column'
+    ? labels.deleteContainer
+    : labels.delete.replace('{name}', target.value?.title.toLowerCase() ?? ''),
 )
 
 function duplicate() {
@@ -169,13 +170,13 @@ function remove() {
   <aside class="flex w-80 shrink-0 flex-col border-l border-line bg-panel">
     <div class="flex items-center justify-between border-b border-line px-4 py-3">
       <h2 class="text-xs font-semibold uppercase tracking-wide text-subtle">
-        {{ target ? target.title + ' settings' : 'Settings' }}
+        {{ target ? labels.settingsTitle.replace('{name}', target.title) : labels.settings }}
       </h2>
       <div class="flex items-center gap-0.5">
         <button
           v-if="canDuplicate"
           type="button"
-          v-tooltip="'Duplicate'"
+          v-tooltip="labels.duplicate"
           class="flex h-7 w-7 items-center justify-center rounded-md text-faint transition hover:bg-hover hover:text-ink"
           @click="duplicate"
         >
@@ -193,7 +194,7 @@ function remove() {
         <div v-if="canDelete" class="mx-0.5 h-5 w-px bg-line" />
         <button
           type="button"
-          v-tooltip="'Close'"
+          v-tooltip="labels.close"
           class="flex h-7 w-7 items-center justify-center rounded-md text-faint transition hover:bg-hover hover:text-ink"
           @click="store.closeInspector()"
         >
@@ -206,7 +207,7 @@ function remove() {
     <nav
       v-if="target && crumbs.length > 1"
       class="flex flex-wrap items-center gap-0.5 border-b border-line px-4 py-2 text-xs"
-      aria-label="Selection path"
+      :aria-label="labels.selectionPath"
     >
       <template v-for="(c, i) in crumbs" :key="c.kind + c.id">
         <ChevronRight v-if="i > 0" class="h-3 w-3 shrink-0 text-faint" />
@@ -248,7 +249,7 @@ function remove() {
         v-else
         class="flex flex-col items-center justify-center gap-1 p-8 text-center text-faint"
       >
-        <p class="text-xs">No editable properties for this selection yet.</p>
+        <p class="text-xs">{{ labels.noEditableProperties }}</p>
       </div>
     </div>
   </aside>

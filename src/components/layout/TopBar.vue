@@ -31,6 +31,7 @@ import type { Device } from '@/types/schema'
 
 const store = useEditor()
 const config = useConfig()
+const labels = config.labels.topbar
 const actions = useActions()
 const { notify } = useToast()
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -38,9 +39,9 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const emit = defineEmits<{ export: []; templates: [] }>()
 
 const allDevices: { id: Device; icon: typeof Monitor; label: string }[] = [
-  { id: 'desktop', icon: Monitor, label: 'Desktop' },
-  { id: 'tablet', icon: Tablet, label: 'Tablet' },
-  { id: 'mobile', icon: Smartphone, label: 'Mobile' },
+  { id: 'desktop', icon: Monitor, label: labels.desktop },
+  { id: 'tablet', icon: Tablet, label: labels.tablet },
+  { id: 'mobile', icon: Smartphone, label: labels.mobile },
 ]
 const devices = computed(() =>
   allDevices.filter((d) => config.devices.includes(d.id)),
@@ -65,9 +66,9 @@ const sepBeforeFullscreen = computed(
 )
 
 function onNew() {
-  if (confirm('Start a new design? Unsaved changes will be lost.')) {
+  if (confirm(labels.newConfirmation)) {
     store.resetDesign()
-    notify('New design created', 'info')
+    notify(labels.newCreated, 'info')
   }
 }
 
@@ -75,11 +76,11 @@ async function onImport(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
   try {
-    const design = await readDesignFile(file)
+    const design = await readDesignFile(file, labels)
     store.loadDesign(design)
-    notify('Design loaded')
+    notify(labels.designLoaded)
   } catch (err) {
-    notify(err instanceof Error ? err.message : 'Import failed', 'error')
+    notify(err instanceof Error ? err.message : labels.importFailed, 'error')
   } finally {
     if (fileInput.value) fileInput.value.value = ''
   }
@@ -149,7 +150,7 @@ async function onImport(e: Event) {
         <button
           v-if="config.actions.preview"
           type="button"
-          v-tooltip="store.previewMode ? 'Exit preview' : config.labels.preview"
+          v-tooltip="store.previewMode ? labels.exitPreview : config.labels.preview"
           class="flex h-8 w-8 items-center justify-center rounded-md transition"
           :class="
             store.previewMode
@@ -163,7 +164,7 @@ async function onImport(e: Event) {
         <button
           v-if="config.actions.theme"
           type="button"
-          v-tooltip="store.isDark ? 'Light mode' : 'Dark mode'"
+          v-tooltip="store.isDark ? labels.lightMode : labels.darkMode"
           class="flex h-8 w-8 items-center justify-center rounded-md text-faint transition hover:bg-ink/10 hover:text-header-fg"
           @click="store.toggleDark()"
         >
@@ -254,7 +255,7 @@ async function onImport(e: Event) {
       <div v-if="config.actions.fullscreen" class="cvee-toolbar-group">
         <button
           type="button"
-          v-tooltip:left="store.fullscreen ? 'Exit fullscreen' : config.labels.fullscreen"
+          v-tooltip:left="store.fullscreen ? labels.exitFullscreen : config.labels.fullscreen"
           class="flex h-8 w-8 items-center justify-center rounded-md transition"
           :class="
             store.fullscreen

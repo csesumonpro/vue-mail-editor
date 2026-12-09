@@ -4,17 +4,19 @@ import { vTooltip } from "@/directives/tooltip"
 import { ref } from 'vue'
 import { Link, Unlink } from 'lucide-vue-next'
 import type { BoxValue } from '@/types/schema'
+import { useConfig } from '@/core/useConfig'
 
 const props = defineProps<{ modelValue: BoxValue }>()
 const emit = defineEmits<{ 'update:modelValue': [BoxValue] }>()
+const labels = useConfig().labels.rightpane
 
 const linked = ref(false)
 
 const sides: { key: keyof BoxValue; label: string }[] = [
-  { key: 'top', label: 'T' },
-  { key: 'right', label: 'R' },
-  { key: 'bottom', label: 'B' },
-  { key: 'left', label: 'L' },
+  { key: 'top', label: labels.topAbbreviation },
+  { key: 'right', label: labels.rightAbbreviation },
+  { key: 'bottom', label: labels.bottomAbbreviation },
+  { key: 'left', label: labels.leftAbbreviation },
 ]
 
 function update(side: keyof BoxValue, raw: string) {
@@ -48,7 +50,7 @@ function update(side: keyof BoxValue, raw: string) {
     </div>
     <button
       type="button"
-      v-tooltip:left="linked ? 'Unlink sides' : 'Link sides'"
+      v-tooltip:left="linked ? labels.unlinkSides : labels.linkSides"
       class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line"
       :class="linked ? 'bg-brand text-on-accent' : 'text-faint hover:text-ink'"
       @click="linked = !linked"

@@ -280,6 +280,28 @@ Relabel the built-in actions (button text + tooltips) without replacing the bar:
 Every label is optional — unset keys keep their defaults. `brand` only applies
 when you haven't overridden the `#header-brand` slot.
 
+To translate block names in palette tooltips and the inspector, add an array of
+block types and labels:
+```ts
+const config = {
+  labels: {
+    blocks: [{ type: 'paragraph', label: 'Paragraph' }, { type: 'image', label: 'Picture' }],
+  },
+}
+```
+Unlisted blocks keep their definition's label. Custom block types are supported.
+
+Properties pane text can also be translated with `config.labels.rightpane`:
+```ts
+const config = {
+  labels: {
+    rightpane: { content: 'Contents', style: 'Appearance', font: 'Typeface', tag: 'Heading level', link: 'Link URL' },
+  },
+}
+```
+See the [configuration guide](./docs/guide/configuration.md#properties-pane-labels)
+for all keys and additional interface label groups.
+
 ### Replace the logo — `#header-brand`
 ```vue
 <EmailEditor>

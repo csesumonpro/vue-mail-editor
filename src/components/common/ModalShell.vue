@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X } from 'lucide-vue-next'
+import { useConfig } from '@/core/useConfig'
 
 // Shared modal chrome: fade transition, backdrop (closes on outside click), a
 // header row (title slot + optional actions + close button), and the body.
@@ -10,6 +11,7 @@ withDefaults(
   { maxWidth: 'max-w-3xl', fill: false },
 )
 const emit = defineEmits<{ close: [] }>()
+const labels = useConfig().labels.dialogs
 </script>
 
 <template>
@@ -31,6 +33,7 @@ const emit = defineEmits<{ close: [] }>()
             <slot name="header-actions" />
             <button
               type="button"
+              :aria-label="labels.close"
               class="flex h-8 w-8 items-center justify-center rounded-md text-faint hover:bg-hover hover:text-ink"
               @click="emit('close')"
             >

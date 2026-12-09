@@ -1,7 +1,8 @@
 import { inject, reactive } from 'vue'
 import type { AnyBlockDefinition } from '@/api/types'
+import { resolveConfig, type EditorLabels, type ResolvedConfig } from '@/api/config'
 import type { Content } from '@/types/schema'
-import { BUILTIN_BLOCKS } from '@/blocks/builtins'
+import { createBuiltinBlocks } from '@/blocks/builtins'
 import { BLOCKS_KEY } from './keys'
 import { uid } from '@/utils/id'
 
@@ -9,6 +10,7 @@ export interface BlockRegistry {
   /** Ordered, reactive list of available blocks (for the palette). */
   list: AnyBlockDefinition[]
   get(type: string): AnyBlockDefinition | undefined
+  getLabel(type: string): string
   /** Create a fresh content node of `type` from its defaults (null if unknown). */
   create(type: string): Content | null
   register(def: AnyBlockDefinition): void
@@ -21,9 +23,11 @@ export interface BlockRegistry {
 export function createRegistry(opts?: {
   blocks?: AnyBlockDefinition[]
   disabled?: string[]
+  labels?: EditorLabels['blocks']
+  config?: ResolvedConfig
 }): BlockRegistry {
   const map = new Map<string, AnyBlockDefinition>()
-  for (const def of BUILTIN_BLOCKS) map.set(def.type, def)
+  for (const def of createBuiltinBlocks(opts?.config ?? resolveConfig())) map.set(def.type, def)
   for (const def of opts?.blocks ?? []) map.set(def.type, def)
   for (const t of opts?.disabled ?? []) map.delete(t)
 
@@ -34,6 +38,8 @@ export function createRegistry(opts?: {
       return state.list
     },
     get: (type) => map.get(type),
+    getLabel: (type) =>
+      opts?.labels?.find((label) => label.type === type)?.label ?? map.get(type)?.label ?? type,
     create(type) {
       const def = map.get(type)
       if (!def) return null

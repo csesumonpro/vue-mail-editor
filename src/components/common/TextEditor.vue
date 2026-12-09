@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue'
 import RichTextEditor from './RichTextEditor.vue'
-import { VARIABLES_KEY } from '@/core/keys'
+import { CONFIG_KEY, VARIABLES_KEY } from '@/core/keys'
+import { resolveConfig, type EditorConfig } from '@/api/config'
+import { useConfig } from '@/core/useConfig'
 import { createVariablesController } from '@/composables/useVariables'
 import type { DesignVariable } from '@/types/schema'
 import type { RteToolbarItem } from '@/api/toolbar'
@@ -34,12 +36,13 @@ const props = withDefaults(
      * but cannot create or delete them. Off by default.
      */
     lockVariables?: boolean
+    /** Optional editor configuration, including interface labels. */
+    config?: EditorConfig
   }>(),
   {
     modelValue: '',
     toolbar: 'fixed',
     lists: true,
-    placeholder: 'Type here…',
     editable: true,
   },
 )
@@ -49,6 +52,9 @@ const emit = defineEmits<{
 }>()
 
 const enableVariables = computed(() => props.variables !== undefined)
+const inheritedConfig = useConfig()
+const config = props.config ? resolveConfig(props.config) : inheritedConfig
+if (props.config) provide(CONFIG_KEY, config)
 
 // Back the shared variable controller with the `variables` prop.
 provide(
@@ -69,7 +75,7 @@ provide(
       :lists="lists"
       :toolbar-items="toolbarItems"
       :toolbar="toolbar"
-      :placeholder="placeholder"
+      :placeholder="placeholder ?? config.labels.textEditor.placeholder"
       :enable-variables="enableVariables"
       @update:model-value="emit('update:modelValue', $event)"
     />

@@ -2,9 +2,11 @@
 defineOptions({ inheritAttrs: false })
 import { computed } from 'vue'
 import { Ban } from 'lucide-vue-next'
+import { useConfig } from '@/core/useConfig'
 
 const props = defineProps<{ modelValue: string; allowTransparent?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [string] }>()
+const labels = useConfig().labels.rightpane
 
 const isTransparent = computed(
   () => !props.modelValue || props.modelValue === 'transparent',
@@ -32,7 +34,7 @@ const pickerValue = computed(() =>
     <input
       type="text"
       :value="isTransparent ? '' : modelValue"
-      placeholder="transparent"
+      :placeholder="labels.transparentPlaceholder"
       class="w-24 rounded-md border border-line bg-input px-2 py-1.5 text-xs text-ink outline-none focus:border-brand"
       @change="
         emit(
@@ -44,7 +46,7 @@ const pickerValue = computed(() =>
     <button
       v-if="allowTransparent"
       type="button"
-      title="Transparent"
+      :title="labels.transparent"
       class="flex h-7 w-7 items-center justify-center rounded-md border border-line text-faint hover:text-ink"
       @click="emit('update:modelValue', 'transparent')"
     >

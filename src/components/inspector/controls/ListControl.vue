@@ -2,6 +2,7 @@
 defineOptions({ inheritAttrs: false })
 import { Plus, Trash2, ChevronUp, ChevronDown } from 'lucide-vue-next'
 import { SOCIAL_NETWORKS } from '@/config/social'
+import { useConfig } from '@/core/useConfig'
 
 type Item = Record<string, string>
 
@@ -10,10 +11,11 @@ const props = defineProps<{
   itemKind?: 'social' | 'menu'
 }>()
 const emit = defineEmits<{ 'update:modelValue': [Item[]] }>()
+const labels = useConfig().labels.rightpane
 
 const networks = [
   ...SOCIAL_NETWORKS.map((n) => ({ value: n.key, label: n.label })),
-  { value: 'custom', label: 'Custom' },
+  { value: 'custom', label: labels.custom },
 ]
 
 function newItem(): Item {
@@ -88,14 +90,14 @@ function move(i: number, delta: number) {
         </select>
         <input
           :value="item.url"
-          placeholder="Profile URL"
+          :placeholder="labels.profileUrl"
           class="w-full rounded-md border border-line bg-input px-2 py-1.5 text-xs outline-none focus:border-brand"
           @input="patchItem(i, { url: ($event.target as HTMLInputElement).value })"
         />
         <input
           :value="item.icon || ''"
           :placeholder="
-            item.network === 'custom' ? 'Custom icon URL (required)' : 'Custom icon URL (optional)'
+            item.network === 'custom' ? labels.customIconRequired : labels.customIconOptional
           "
           class="w-full rounded-md border border-line bg-input px-2 py-1.5 text-xs outline-none focus:border-brand"
           @input="patchItem(i, { icon: ($event.target as HTMLInputElement).value })"
@@ -106,13 +108,13 @@ function move(i: number, delta: number) {
       <template v-else-if="itemKind === 'menu'">
         <input
           :value="item.text"
-          placeholder="Label"
+          :placeholder="labels.label"
           class="w-full rounded-md border border-line bg-input px-2 py-1.5 text-xs outline-none focus:border-brand"
           @input="patchItem(i, { text: ($event.target as HTMLInputElement).value })"
         />
         <input
           :value="item.url"
-          placeholder="URL"
+          :placeholder="labels.url"
           class="w-full rounded-md border border-line bg-input px-2 py-1.5 text-xs outline-none focus:border-brand"
           @input="patchItem(i, { url: ($event.target as HTMLInputElement).value })"
         />
@@ -125,7 +127,7 @@ function move(i: number, delta: number) {
       @click="add"
     >
       <Plus class="h-3.5 w-3.5" />
-      Add item
+      {{ labels.addItem }}
     </button>
   </div>
 </template>

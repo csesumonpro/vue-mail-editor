@@ -19,7 +19,7 @@ function isTyping(t: EventTarget | null): boolean {
  */
 export function useHistoryShortcuts(store: Editor) {
   function onKeydown(e: KeyboardEvent) {
-    if (isTyping(e.target)) return
+    if (e.composedPath().some(isTyping)) return
     const mod = e.metaKey || e.ctrlKey
     const key = e.key.toLowerCase()
     const sel = store.selection
